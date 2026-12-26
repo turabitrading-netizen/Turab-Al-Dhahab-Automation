@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#063b2e"><meta name="description" content="Turab Al-Dhahab Automation — paper trading dashboard">
+<title>Turab Al-Dhahab Automation</title><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar"><div class="top-spacer"></div><div class="brand"><h1>TURAB AL-DHAHAB</h1><p class="arabic-brand">تُرَابُ الذَّهَبِ</p><p>AUTOMATION · PRECISION • DISCIPLINE</p></div><div class="top-actions"><button id="langToggle" class="btn ghost">हिन्दी</button><button id="liveInfo" class="btn gold">LIVE INFO</button></div></header>
+<main class="page">
+<section class="notice"><b>SIMULATION ONLY</b><span>Prices are simulated. No real broker order is sent. Live data and broker execution are not connected.</span></section>
+<section class="stats-grid">
+<article class="stat-card"><span>Available Margin</span><b id="marginValue">₹1,00,000.00</b><small>Paper funds</small></article>
+<article class="stat-card"><span>Day P&amp;L</span><b id="pnlValue" class="positive">₹0.00</b><small>Realized + Unrealized</small></article>
+<article class="stat-card"><span>Unrealized P&amp;L</span><b id="unrealValue">₹0.00</b><small>Open positions</small></article>
+<article class="stat-card"><span>Daily Loss Used</span><b id="lossUsed">₹0.00 / ₹2,000</b><small id="riskState">UNLOCKED</small></article>
+</section>
+<section class="panel"><div class="section-head"><div><h2>Market Watch</h2><p>Illustrative simulated prices — not exchange quotes</p></div><span class="sim-tag">● SIMULATED</span></div><div id="watchlist" class="watch-grid"></div></section>
+<section class="panel order-panel"><div class="section-head"><div><h2>⚡ Place Order</h2><p>Paper execution with automatic target and trailing stop-loss</p></div><span class="tag">PAPER</span></div>
+<form id="orderForm">
+<div class="mode-switch"><label><input type="radio" name="mode" value="amount" checked><span>₹ Amount Mode</span></label><label><input type="radio" name="mode" value="price"><span>Share Price Mode</span></label></div>
+<div class="form-grid">
+<label>Symbol<select id="symbol"><option>RELIANCE</option><option>TCS</option><option>INFY</option><option>HDFCBANK</option><option>ICICIBANK</option><option>NIFTY50</option><option>BANKNIFTY</option><option>SENSEX</option></select></label>
+<label>Product<select id="product"><option value="MIS">MIS · Intraday</option><option value="CNC">CNC · Delivery</option></select></label>
+<label>Side<select id="side"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label>
+<label>Order Type<select id="orderType"><option value="MARKET">Market</option><option value="LIMIT">Limit</option></select></label>
+<label>Quantity<input id="quantity" type="number" min="1" step="1" value="2" required></label>
+<label id="entryWrap">Entry Price (₹)<input id="entryPrice" type="number" min="0.05" step="0.05" readonly placeholder="Market price auto-filled"></label>
+<label id="limitWrap" class="hidden">Your Limit Price (₹)<input id="limitPrice" type="number" min="0.05" step="0.05" placeholder="Enter your limit price"></label>
+<label id="initialSlLabel">Initial SL · Total Loss (₹)<input id="initialSL" type="number" min="0.01" step="0.01" value="100" required></label>
+<label id="t1Label">Target 1 · Profit (₹)<input id="target1" type="number" min="0.01" step="0.01" value="100" required></label>
+<label id="t2Label">Target 2 · Profit (₹)<input id="target2" type="number" min="0.01" step="0.01" value="200" required></label>
+<label id="t3Label">Target 3 · Profit (₹)<input id="target3" type="number" min="0.01" step="0.01" value="300" required></label>
+<label><span>After T3 Trail Step · Profit (₹)</span><input id="trailStep" type="number" min="0.01" step="0.01" value="10"></label>
+</div>
+<p id="modeHint" class="hint">Amount mode uses total position P&amp;L. SL and targets are calculated using quantity.</p>
+<div class="preview-strip"><span id="slPreview">Initial SL: —</span><span id="targetsPreview">T1 / T2 / T3: —</span><span id="marginPreview">Estimated value: —</span></div>
+<div class="button-row"><button class="btn primary" type="submit">PLACE PAPER TRADE</button><button id="resetForm" class="btn outline" type="button">Reset</button></div>
+</form></section>
+<section class="panel"><div class="section-head"><div><h2>Daily Loss Limit</h2><p>Blocks new paper orders when net daily loss reaches the limit</p></div><b id="lossLockLabel">UNLOCKED</b></div><div class="risk-controls"><label>Maximum Daily Loss (₹)<input id="maxLoss" type="number" min="1" step="1" value="2000"></label><button id="saveLoss" class="btn outline">Save Limit</button><button id="lockToggle" class="btn danger">Lock</button></div><p class="hint">This control applies to losses only. Profits do not trigger the loss limit.</p></section>
+<section class="panel"><div class="section-head"><div><h2>Pending Orders</h2><p>Limit orders wait until the simulated market reaches your price</p></div><b id="pendingCount">0 Pending</b></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Limit Price</th><th>Market Price</th><th>Action</th></tr></thead><tbody id="pendingBody"><tr><td colspan="7" class="empty">No pending orders</td></tr></tbody></table></div></section>
+<section class="panel"><div class="section-head"><div><h2>Open Positions</h2><p>Each position has its own Manual Close control</p></div><b id="positionCount">0 Open</b></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Entry</th><th>LTP</th><th>SL</th><th>Next Target</th><th>P&amp;L</th><th>Action</th></tr></thead><tbody id="positionsBody"><tr><td colspan="10" class="empty">No open positions</td></tr></tbody></table></div></section>
+<section class="panel"><div class="section-head"><div><h2>Order History</h2><p>10 entries per page · Search and date filter</p></div><button id="exportCsv" class="btn outline small">Export CSV</button></div><div class="history-tools"><input id="historySearch" type="search" placeholder="Search symbol / side / status"><label>From <input id="dateFrom" type="date"></label><label>To <input id="dateTo" type="date"></label><button id="clearFilters" class="btn outline small">Clear</button></div><div class="table-wrap history-scroll"><table><thead><tr><th>Date &amp; Time</th><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Status</th><th>P&amp;L</th></tr></thead><tbody id="historyBody"><tr><td colspan="9" class="empty">No history yet</td></tr></tbody></table></div><div class="pager"><button id="prevPage" class="btn outline small">Previous</button><span id="pageLabel">Page 1</span><button id="nextPage" class="btn outline small">Next</button></div></section>
+<section class="panel broker-panel"><div class="section-head"><div><h2>Broker Connection</h2><p>Future integration plan</p></div><span class="tag">DISABLED</span></div><p>Navia and Angel One live data / order execution are not connected in this build. A secure backend, broker approval, authentication and compliance checks will be required before any live feature is enabled.</p><button id="liveInfo2" class="btn danger" type="button">Request LIVE mode · Information only</button></section>
+<footer><span>TURAB AL-DHAHAB AUTOMATION</span><span>Paper Trading · Local device storage · Not investment advice</span></footer>
+</main>
+<dialog id="infoDialog"><h2>Live Trading Not Connected</h2><p>This version is paper-trading only. It does not connect to Navia, Angel One, NSE or BSE and cannot send real orders. Future integration requires an approved secure backend and broker/regulatory checks.</p><button id="closeDialog" class="btn primary">I Understand</button></dialog>
+<div id="toast" role="status" aria-live="polite"></div><script src="./app.js"></script>
+</body></html>
