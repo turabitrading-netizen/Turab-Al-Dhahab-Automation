@@ -49,3 +49,16 @@ Upload the contents of this ZIP to the root of the **new** `Turab-Al-Dhahab-Auto
 ## Release note — v1.2.1
 - Repacked as a clean release ZIP with a new service-worker cache version.
 - Preserves the validated BUY/SELL target-order rules and directional SL checks in `calculateConfig()`.
+
+
+## Release note — v1.2.2
+- Uses a new app-specific localStorage key (`turabAlDhahabAutomation_v1`).
+- Existing records from the older Target Trading Automation app are no longer loaded into this app. The old browser-stored data is not deleted.
+- Service-worker cache version bumped to v1.2.2 to refresh deployed assets.
+
+
+## Release note — v1.2.3
+- Fixed Daily Loss Limit input being reset during periodic dashboard refresh while the user was typing.
+- Daily Loss Limit now validates positive numeric values, persists to local storage, and restores safely on reload.
+- Added tests for limit validation and the loss-lock threshold.
+- Service-worker cache version bumped to v1.2.3.

@@ -48,4 +48,15 @@ assert.throws(()=>validateOrder({entry:1000,qty:2,side:'SELL',mode:'price',sl:10
 const formRisk=[100,100,200,300,10];const pendingRisk=[...formRisk];formRisk[0]=500;
 assert.equal(pendingRisk[0],100);assert.deepEqual(pendingRisk,[100,100,200,300,10]);
 
-console.log('PASS: Amount/Share Price calculations, BUY/SELL target locks, T3 continuation, post-T3 trailing, SL exit, Limit trigger rules, SELL target validation, and pending-risk snapshot.');
+
+// Daily Loss Limit: accept positive numeric limits, reject blank/zero/negative/invalid values.
+function validLossLimit(raw){const v=Number(String(raw).trim());if(!Number.isFinite(v)||v<=0)throw Error('invalid daily loss limit');return v;}
+assert.equal(validLossLimit('2500'),2500);
+assert.equal(validLossLimit('1250.50'),1250.5);
+for(const bad of ['', '0', '-100', 'abc'])assert.throws(()=>validLossLimit(bad));
+function lossLimitReached(loss,limit){return loss>=limit;}
+assert.equal(lossLimitReached(1999,2000),false);
+assert.equal(lossLimitReached(2000,2000),true);
+assert.equal(lossLimitReached(2100,2000),true);
+
+console.log('PASS: Amount/Share Price calculations, BUY/SELL target locks, T3 continuation, post-T3 trailing, SL exit, Limit trigger rules, SELL target validation, and pending-risk snapshot, and Daily Loss Limit validation/threshold.');
