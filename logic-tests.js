@@ -26,6 +26,13 @@ assert.equal(p.initial,950);tick(p,1100,'BUY');assert.equal(p.initial,1100);tick
 // SELL mirrors the same rules.
 p=config({entry:1000,qty:2,side:'SELL',mode:'price',sl:1050,t1:900,t2:800,t3:700,step:3});
 assert.equal(p.initial,1050);tick(p,900,'SELL');assert.equal(p.initial,900);tick(p,800,'SELL');assert.equal(p.initial,800);tick(p,700,'SELL');assert.equal(p.initial,700);tick(p,691,'SELL');assert.equal(p.initial,691);assert.equal(tick(p,692,'SELL'),true);
+
+// Decimal Trail Step values remain valid (no integer-only restriction).
+p=config({entry:1000,qty:1,side:'BUY',mode:'amount',sl:100,t1:100,t2:200,t3:300,step:9.01});
+assert.equal(p.trail,9.01);
+p=config({entry:1000,qty:1,side:'SELL',mode:'price',sl:1050,t1:900,t2:800,t3:700,step:10.01});
+assert.equal(p.trail,10.01);
+
 // Limit triggers: BUY only at/below limit; SELL only at/above limit.
 assert.equal(990<=980,false);assert.equal(975<=980,true);assert.equal(1010>=1020,false);assert.equal(1025>=1020,true);
 
@@ -59,4 +66,4 @@ assert.equal(lossLimitReached(1999,2000),false);
 assert.equal(lossLimitReached(2000,2000),true);
 assert.equal(lossLimitReached(2100,2000),true);
 
-console.log('PASS: Amount/Share Price calculations, BUY/SELL target locks, T3 continuation, post-T3 trailing, SL exit, Limit trigger rules, SELL target validation, and pending-risk snapshot, and Daily Loss Limit validation/threshold.');
+console.log('PASS: Amount/Share Price calculations, BUY/SELL target locks, T3 continuation, post-T3 trailing, SL exit, Limit trigger rules, SELL target validation, and pending-risk snapshot, decimal Trail Step acceptance, and Daily Loss Limit validation/threshold.');

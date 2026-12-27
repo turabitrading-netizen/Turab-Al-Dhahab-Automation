@@ -18,3 +18,13 @@ input,select{background:#061e17;border-color:#376b55;color:#eff8f2}input:focus,s
 th{background:#123e2e;color:#e4cb7c}td,th{border-bottom-color:#234d3b}td{color:#e6f0e9}.mini-btn{background:#8f302d}.pager{color:#c6d8cd}
 footer{color:#9cb9aa}dialog{background:#08271d;border-color:#a9873d;color:#eef6f0}dialog h2{color:#e5c66d}dialog p{color:#b3c9bd}#toast{background:#d8b75d;color:#1e2418}
 @media(max-width:650px){.topbar{grid-template-columns:1fr;padding:10px 12px}.top-spacer{display:none}.top-actions{justify-self:center;margin-top:8px}.brand h1{font-size:22px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.watch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Release v1.3.0: reserved ad placements; no ad network or user-facing toggle is active. */
+.topbar{display:grid;grid-template-columns:minmax(88px,1fr) auto minmax(88px,1fr);align-items:center;gap:12px}
+.ad-slot{min-height:54px;min-width:72px;border:1px dashed rgba(228,193,106,.38);border-radius:10px;display:flex;align-items:center;justify-content:center;color:rgba(228,193,106,.62);font-size:9px;letter-spacing:1px;text-align:center;padding:4px}
+.ad-slot-right{margin-right:8px}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.history-detail{margin-top:5px;max-width:360px;color:var(--muted);font-size:11px}
+.history-detail summary{cursor:pointer;color:var(--gold)}
+.history-detail small{display:block;line-height:1.55;padding:5px 0}
+@media(max-width:680px){.topbar{grid-template-columns:1fr auto 1fr;gap:5px}.ad-slot{min-height:34px;min-width:0;font-size:7px;padding:2px}.top-actions{flex-wrap:wrap;gap:4px}.ad-slot-right{flex-basis:100%;order:3;margin:0}.brand h1{font-size:clamp(17px,5vw,24px)}.brand p{font-size:9px}}
