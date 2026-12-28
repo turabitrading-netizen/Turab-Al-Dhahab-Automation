@@ -1,33 +1,30 @@
-# Turab Al-Dhahab Automation — v1.3.0
+# Turab Al-Dhahab Automation — v1.4.0
 
-A mobile-friendly Progressive Web App for **local paper-trading simulation**. This is a separate project and does not overwrite the older Turabi Trade Automation or Target Trading Automation repositories.
+Mobile-friendly Progressive Web App for local paper-trading simulation.
 
 ## Branding
 - TURAB AL-DHAHAB AUTOMATION · تُرَابُ الذَّهَبِ
-- Deep emerald green and metallic gold theme.
+- Dark emerald header/footer, bright green and white content panels, gold borders, maroon/gold typography.
 
-## Included in v1.3.0
+## Trading features
 - BUY/SELL, MIS/CNC, Market/Limit paper orders.
-- Two risk modes only: ₹ Amount Mode and Share Price Mode.
-- T1/T2/T3 stop advancement; post-T3 trailing for BUY and SELL.
-- Decimal Trail Step support (0.01 increments); changing modes applies the relevant default without repeatedly overwriting the user's current value.
-- Daily Loss Limit validation and save; the input is not overwritten while being edited.
-- Manual lock/unlock and Manual Close.
-- Simulated market prices are saved and restored with the local paper-trading state to avoid a quote reset on refresh.
-- Order history details for closed trades: targets reached, best favorable / worst adverse price, SL trigger, actual simulated exit, estimated slippage and exit reason. CSV export includes these fields. Older history entries are left unchanged; unavailable historical details are not fabricated.
-- Audio cues: one tone for a Market fill, two tones for a pending Limit order, three tones for a Limit fill, two low tones for an SL close, and a separate two-tone Manual Close cue. Audio starts after the browser's first user interaction, subject to device/browser audio settings.
-- Reserved advertisement placeholders on both sides of the header title. No ad network is connected.
-- Versioned service-worker cache to refresh the updated app assets.
+- ₹ Amount Mode and Share Price Mode.
+- Two SL/TG strategies:
+  - **Mode 1:** existing behavior — SL advances to T1, then T2, then T3.
+  - **Mode 2:** after T1, SL moves to the midpoint between Entry and T1; after T2, to the midpoint between T1 and T2; after T3, to T3. Post-T3 trailing then continues.
+- Trail Step is rounded to the nearest whole point. Examples: 10.2 → 10; 10.5 → 11; 10.8 → 11. Minimum is 1 point. In Amount Mode, the rounded total-profit step is converted by quantity.
+- Daily Loss Limit validation and save; manual lock/unlock; manual close.
+- Simulated prices are saved locally. Order history includes exit/slippage detail and CSV export.
+- Audio cues for market fills, pending orders, limit fills, stop-loss closes and manual closes.
+- Header ad placeholders only; no ad network or working global admin ad switch.
 
-## Important advertisement control limitation
-This static GitHub Pages build only reserves the ad positions. It does **not** include a working global Master ON/OFF switch. To ensure only the owner can change the ad state while all public users receive the same setting, the app needs authenticated admin access and a server-side setting (for example, a properly configured Firebase or Supabase backend). A client-side switch or localStorage value would be user-editable and is not secure. No passwords, API secrets, or backend credentials are embedded in this ZIP.
-
-## Important trading limitations
+## Important limitations
 - Simulation only. Prices are random illustrative values, not live NSE/BSE quotes.
-- No Navia, Angel One, NSE, or BSE connection exists. No real orders can be sent.
-- SL exits use the current simulated quote when a stop is crossed. The difference between the SL trigger and simulated exit is recorded as slippage. This is not a promise of exact live execution.
-- Since the simulator receives discrete price updates, it cannot reconstruct the exact intratick path between updates.
-- Margin is a simplified notional estimate, not broker margin. The English/Hindi toggle remains a placeholder.
+- No Navia, Angel One, NSE or BSE connection. No real orders can be sent.
+- SL exits use the current simulated quote when a stop is crossed; actual simulated exit may differ from the stop trigger.
+- Discrete quote updates cannot reconstruct the exact intratick path.
+- Margin is a simplified notional estimate, not broker margin. English/Hindi toggle is a placeholder.
+- Existing local browser state is retained under `turabAlDhahabAutomation_v1`. The app does not automatically clear previous paper orders.
 
 ## Tests
 Run with Node.js:
@@ -37,4 +34,4 @@ node logic-tests.js
 ```
 
 ## Deploy
-Upload the contents of this ZIP to the root of the existing `Turab-Al-Dhahab-Automation` repository and keep the older repositories untouched. GitHub Pages should serve from `main` and `/ (root)`.
+Upload the contents of this ZIP to the root of the existing `Turab-Al-Dhahab-Automation` repository. Keep the older repositories untouched. Configure GitHub Pages to deploy from `main` and `/ (root)`.

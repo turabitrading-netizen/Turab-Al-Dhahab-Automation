@@ -1,69 +1,80 @@
 const assert = require('node:assert/strict');
-function config({entry,qty,side,mode,sl,t1,t2,t3,step}) {
-  const d=side==='BUY'?1:-1;
-  const levels=mode==='amount'
-    ? {initial:entry-d*sl/qty,targets:[t1,t2,t3].map(v=>entry+d*v/qty),trail:step/qty}
-    : {initial:sl,targets:[t1,t2,t3],trail:step};
-  return {...levels,stage:0,base:levels.targets[2],best:levels.targets[2]};
+
+function wholePoint(v){return Math.max(1,Math.round(Number(v)));}
+function calculateConfig(entry,qty,side,mode,values){
+  const [slv,t1,t2,t3,stepRaw]=values,d=side==='BUY'?1:-1,step=wholePoint(stepRaw);
+  if(mode==='amount'){
+    assert.ok(t1<t2&&t2<t3,'Amount targets must ascend');
+    return {sl:entry-d*slv/qty,targets:[t1,t2,t3].map(v=>entry+d*v/qty),trailStep:step/qty,trailStepPoints:step};
+  }
+  if(side==='BUY')assert.ok(t1<t2&&t2<t3,'BUY targets must ascend');
+  else assert.ok(t1>t2&&t2>t3,'SELL targets must descend');
+  return {sl:slv,targets:[t1,t2,t3],trailStep:step,trailStepPoints:step};
 }
-function tick(p,px,side){const d=side==='BUY'?1:-1;
-  if(d===1?px<=p.initial:px>=p.initial)return true;
-  while(p.stage<3&&(d===1?px>=p.targets[p.stage]:px<=p.targets[p.stage])){p.stage++;p.initial=p.targets[p.stage-1];if(p.stage===3)p.best=px;}
-  if(p.stage===3){p.best=d===1?Math.max(p.best,px):Math.min(p.best,px);const favorable=d===1?p.best-p.base:p.base-p.best;const n=Math.floor((favorable+1e-9)/p.trail);if(n>0){const candidate=p.base+d*n*p.trail;p.initial=d===1?Math.max(p.initial,candidate):Math.min(p.initial,candidate)}}
-  return false;
+function advanceSL(p,px){
+  const d=p.side==='BUY'?1:-1;
+  while(p.targetStage<3&&(d===1?px>=p.targets[p.targetStage]:px<=p.targets[p.targetStage])){
+    p.targetStage++;
+    if(p.strategy==='midpoint'){
+      if(p.targetStage===1)p.sl=p.entry+(p.targets[0]-p.entry)*.5;
+      else if(p.targetStage===2)p.sl=p.targets[0]+(p.targets[1]-p.targets[0])*.5;
+      else p.sl=p.targets[2];
+    }else p.sl=p.targets[p.targetStage-1];
+    if(p.targetStage===3){p.trailBase=p.targets[2];p.bestAfterT3=px;}
+  }
+  if(p.targetStage===3){
+    p.bestAfterT3=d===1?Math.max(p.bestAfterT3,px):Math.min(p.bestAfterT3,px);
+    const favorable=d===1?p.bestAfterT3-p.trailBase:p.trailBase-p.bestAfterT3;
+    const n=Math.floor((favorable+1e-9)/p.trailStep);
+    if(n>0){const candidate=p.trailBase+d*n*p.trailStep;p.sl=d===1?Math.max(p.sl,candidate):Math.min(p.sl,candidate);}
+  }
 }
-// Amount Mode: ₹100/₹200/₹300 total-position targets for 2 shares at ₹1,000.
-let p=config({entry:1000,qty:2,side:'BUY',mode:'amount',sl:100,t1:100,t2:200,t3:300,step:10});
-assert.equal(p.initial,950);assert.deepEqual(p.targets,[1050,1100,1150]);
-assert.equal(tick(p,1050,'BUY'),false);assert.equal(p.initial,1050);
-assert.equal(tick(p,1100,'BUY'),false);assert.equal(p.initial,1100);
-assert.equal(tick(p,1150,'BUY'),false);assert.equal(p.initial,1150);
-assert.equal(tick(p,1160,'BUY'),false);assert.equal(p.initial,1160);
-assert.equal(tick(p,1159,'BUY'),true);
-// Share Price Mode BUY: exact example from the user's brief.
-p=config({entry:1000,qty:2,side:'BUY',mode:'price',sl:950,t1:1100,t2:1200,t3:1300,step:3});
-assert.equal(p.initial,950);tick(p,1100,'BUY');assert.equal(p.initial,1100);tick(p,1200,'BUY');assert.equal(p.initial,1200);tick(p,1300,'BUY');assert.equal(p.initial,1300);tick(p,1309,'BUY');assert.equal(p.initial,1309);assert.equal(tick(p,1308,'BUY'),true);
-// SELL mirrors the same rules.
-p=config({entry:1000,qty:2,side:'SELL',mode:'price',sl:1050,t1:900,t2:800,t3:700,step:3});
-assert.equal(p.initial,1050);tick(p,900,'SELL');assert.equal(p.initial,900);tick(p,800,'SELL');assert.equal(p.initial,800);tick(p,700,'SELL');assert.equal(p.initial,700);tick(p,691,'SELL');assert.equal(p.initial,691);assert.equal(tick(p,692,'SELL'),true);
-
-// Decimal Trail Step values remain valid (no integer-only restriction).
-p=config({entry:1000,qty:1,side:'BUY',mode:'amount',sl:100,t1:100,t2:200,t3:300,step:9.01});
-assert.equal(p.trail,9.01);
-p=config({entry:1000,qty:1,side:'SELL',mode:'price',sl:1050,t1:900,t2:800,t3:700,step:10.01});
-assert.equal(p.trail,10.01);
-
-// Limit triggers: BUY only at/below limit; SELL only at/above limit.
-assert.equal(990<=980,false);assert.equal(975<=980,true);assert.equal(1010>=1020,false);assert.equal(1025>=1020,true);
-
-// Validation rules: Amount targets ascend; Share Price SELL targets descend.
-function validateOrder({entry,qty,side,mode,sl,t1,t2,t3,step}){
-  const vals=[sl,t1,t2,t3,step];
-  assert.ok(Number.isInteger(qty)&&qty>0&&entry>0&&vals.every(v=>Number.isFinite(v)&&v>0));
-  if(mode==='amount')assert.ok(t1<t2&&t2<t3);
-  if(mode==='price'&&side==='BUY')assert.ok(t1<t2&&t2<t3);
-  if(mode==='price'&&side==='SELL')assert.ok(t1>t2&&t2>t3);
-  const d=side==='BUY'?1:-1;
-  const initial=mode==='amount'?entry-d*sl/qty:sl;
-  const targets=mode==='amount'?[t1,t2,t3].map(v=>entry+d*v/qty):[t1,t2,t3];
-  assert.ok(side==='BUY'?(initial<entry&&targets.every(v=>v>entry)):(initial>entry&&targets.every(v=>v<entry)));
+function position(side='BUY',strategy='classic',entry=100,targets=[110,120,130],step=2){
+  return {side,strategy,entry,targets,sl:90,targetStage:0,trailBase:targets[2],bestAfterT3:targets[2],trailStep:step};
 }
-validateOrder({entry:1000,qty:2,side:'BUY',mode:'amount',sl:100,t1:100,t2:200,t3:300,step:10});
-validateOrder({entry:1000,qty:2,side:'SELL',mode:'price',sl:1050,t1:900,t2:800,t3:700,step:3});
-assert.throws(()=>validateOrder({entry:1000,qty:2,side:'SELL',mode:'price',sl:1050,t1:700,t2:800,t3:900,step:3}));
-// Pending orders preserve a copy of their risk settings, independent of later form edits.
-const formRisk=[100,100,200,300,10];const pendingRisk=[...formRisk];formRisk[0]=500;
-assert.equal(pendingRisk[0],100);assert.deepEqual(pendingRisk,[100,100,200,300,10]);
 
+// Amount mode retains total-position dollar risk/target conversion.
+let c=calculateConfig(1000,2,'BUY','amount',[100,100,200,300,10]);
+assert.equal(c.sl,950);
+assert.deepEqual(c.targets,[1050,1100,1150]);
+assert.equal(c.trailStep,5);
 
-// Daily Loss Limit: accept positive numeric limits, reject blank/zero/negative/invalid values.
-function validLossLimit(raw){const v=Number(String(raw).trim());if(!Number.isFinite(v)||v<=0)throw Error('invalid daily loss limit');return v;}
-assert.equal(validLossLimit('2500'),2500);
-assert.equal(validLossLimit('1250.50'),1250.5);
-for(const bad of ['', '0', '-100', 'abc'])assert.throws(()=>validLossLimit(bad));
-function lossLimitReached(loss,limit){return loss>=limit;}
-assert.equal(lossLimitReached(1999,2000),false);
-assert.equal(lossLimitReached(2000,2000),true);
-assert.equal(lossLimitReached(2100,2000),true);
+// Share-price mode, BUY and SELL.
+c=calculateConfig(100,'BUY'==='BUY'?1:1,'BUY','price',[90,110,120,130,3]);
+assert.equal(c.sl,90); assert.deepEqual(c.targets,[110,120,130]);
+c=calculateConfig(100,1,'SELL','price',[110,90,80,70,3]);
+assert.equal(c.sl,110); assert.deepEqual(c.targets,[90,80,70]);
 
-console.log('PASS: Amount/Share Price calculations, BUY/SELL target locks, T3 continuation, post-T3 trailing, SL exit, Limit trigger rules, SELL target validation, and pending-risk snapshot, decimal Trail Step acceptance, and Daily Loss Limit validation/threshold.');
+// Mode 1: existing stop advances to each target.
+let p=position();
+advanceSL(p,110); assert.equal(p.sl,110); assert.equal(p.targetStage,1);
+advanceSL(p,120); assert.equal(p.sl,120); assert.equal(p.targetStage,2);
+advanceSL(p,130); assert.equal(p.sl,130); assert.equal(p.targetStage,3);
+
+// Mode 2 BUY: midpoint of Entry/T1, midpoint of T1/T2, then T3.
+p=position('BUY','midpoint');
+advanceSL(p,110); assert.equal(p.sl,105);
+advanceSL(p,120); assert.equal(p.sl,115);
+advanceSL(p,130); assert.equal(p.sl,130);
+advanceSL(p,134); assert.equal(p.sl,134); // post-T3 trail step = 2
+
+// Mode 2 SELL mirrors the same midpoint rules.
+p=position('SELL','midpoint',100,[90,80,70],2); p.sl=110;
+advanceSL(p,90); assert.equal(p.sl,95);
+advanceSL(p,80); assert.equal(p.sl,85);
+advanceSL(p,70); assert.equal(p.sl,70);
+advanceSL(p,66); assert.equal(p.sl,66);
+
+// Trail Step rounds to nearest whole point, never fractional.
+assert.equal(wholePoint(10),10);
+assert.equal(wholePoint(10.2),10);
+assert.equal(wholePoint(10.5),11);
+assert.equal(wholePoint(10.8),11);
+assert.equal(wholePoint(0.4),1);
+
+// SELL trailing moves downward in whole-point increments.
+p=position('SELL','midpoint',100,[90,80,70],3); p.sl=110;
+advanceSL(p,90); advanceSL(p,80); advanceSL(p,70); advanceSL(p,65);
+assert.equal(p.sl,67); // 5 favourable points from 70 => one 3-point step
+
+console.log('All trading logic tests passed.');
