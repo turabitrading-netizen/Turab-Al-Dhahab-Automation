@@ -1,7 +1,7 @@
 {
   "name": "Turab Al-Dhahab Automation",
   "short_name": "Turab Dhahab",
-  "description": "Bilingual paper trading and risk automation dashboard",
+  "description": "Three-mode trading dashboard with broker-feed paper workspace",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

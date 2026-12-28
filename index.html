@@ -9,15 +9,20 @@
 <body>
 <header class="topbar"><div class="ad-slot">AD SPACE</div><div class="brand"><div class="brand-title">TURAB AL-DHAHAB</div><div class="arabic">تُرَابُ الذَّهَبِ</div><div class="tagline">AUTOMATION · PAPER TRADING</div></div><div class="head-actions"><button id="langToggle" class="outline-btn">हिन्दी</button><button id="liveInfo" class="outline-btn">LIVE INFO</button></div><div class="ad-slot">AD SPACE</div></header>
 <main class="container">
-<div class="notice"><strong>SIMULATION ONLY</strong> — Illustrative prices only. No live market or broker connection.</div>
+<div class="notice" id="modeNotice"><strong>SIMULATED MODE</strong> — Illustrative prices only. No live market or broker connection.</div>
+<section class="panel mode-panel"><div class="section-head"><h2>Trading Mode &amp; Broker</h2><span id="connectionStatus" class="pill">SIMULATED FEED</span></div>
+<div class="field-grid mode-grid"><label>Execution Mode<select id="tradingMode"><option value="simulated">Simulated Mode</option><option value="paper">Paper Trading Mode</option><option value="live">Live Trading Mode (Locked)</option></select></label>
+<label>Market Data Broker<select id="brokerProvider"><option value="navia">Navia</option><option value="angelone">Angel One</option><option value="other">Other Broker / Custom Adapter</option></select></label>
+<label>Secure Backend URL<input id="backendUrl" type="url" placeholder="https://your-secure-server.example"></label></div>
+<div class="mode-actions"><button id="saveConnection" class="primary" type="button">Save &amp; Connect Feed</button><span id="feedDetails" class="hint">Simulated feed is active. Paper feed requires a deployed secure broker backend.</span></div></section>
 <section class="stats-grid">
 <article class="stat"><span>Available Paper Funds</span><b id="marginValue">₹100,000.00</b></article>
 <article class="stat"><span>Day P&amp;L</span><b id="pnlValue">₹0.00</b></article>
 <article class="stat"><span>Unrealized P&amp;L</span><b id="unrealValue">₹0.00</b></article>
 <article class="stat"><span>Risk Status</span><b id="riskState">UNLOCKED</b></article>
 </section>
-<section class="panel"><div class="section-head"><h2>Market Watch</h2><span class="pill">SIMULATED</span></div><div id="watchlist" class="watch-grid"></div></section>
-<section class="panel"><div class="section-head"><h2>Place Paper Order</h2><span class="pill">MIS &amp; CNC</span></div>
+<section class="panel"><div class="section-head"><h2>Market Watch</h2><span class="pill" id="marketFeedLabel">SIMULATED</span></div><div id="watchlist" class="watch-grid"></div></section>
+<section class="panel"><div class="section-head"><h2 id="orderPanelTitle">Place Simulated Order</h2><span class="pill">MIS &amp; CNC</span></div>
 <form id="orderForm">
 <div class="field-grid">
 <label>Trading Symbol<select id="symbol"><option>RELIANCE</option><option>TCS</option><option>INFY</option><option>HDFCBANK</option><option>ICICIBANK</option><option>NIFTY50</option><option>BANKNIFTY</option><option>SENSEX</option></select></label>
@@ -39,14 +44,14 @@
 <div class="strategy-box"><h3>SL / TG Strategy</h3><div class="choice-row"><label class="choice"><input type="radio" name="strategy" value="classic" checked> Mode 1 — Existing SL advancement</label><label class="choice"><input type="radio" name="strategy" value="midpoint"> Mode 2 — Midpoint SL</label></div><p class="hint">Mode 2: after TG1, SL moves halfway between Entry and TG1; after TG2, halfway between TG1 and TG2; after TG3, SL moves to TG3. Trailing continues after TG3.</p></div>
 <p id="modeHint" class="hint"></p><p id="trailHint" class="hint"></p><div class="preview"><b id="slPreview">Initial SL: —</b><span id="targetsPreview">Targets: —</span><span id="marginPreview">Position value: —</span></div>
 </div>
-<div class="form-actions"><button class="primary" type="submit">Place Paper Order</button><button class="secondary" type="button" id="resetForm">Reset</button></div>
+<div class="form-actions"><button class="primary" id="placeOrderButton" type="submit">Place Simulated Order</button><button class="secondary" type="button" id="resetForm">Reset</button></div>
 </form></section>
 <section class="panel"><div class="section-head"><h2>Daily Risk Control</h2><span id="lossLockLabel" class="pill">UNLOCKED</span></div><div class="risk-control"><label>Daily Loss Limit (₹)<input id="maxLoss" type="number" min="1" step="1" value="2000"></label><div class="loss-used"><span>Loss Used</span><b id="lossUsed">₹0.00 / ₹2,000.00</b></div><button id="saveLoss" class="primary">Save Limit</button><button id="lockToggle" class="danger">Lock</button></div></section>
 <section class="panel"><div class="section-head"><h2>Pending Orders</h2><span id="pendingCount" class="pill">0 Pending</span></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Limit</th><th>LTP</th><th>Action</th></tr></thead><tbody id="pendingBody"></tbody></table></div></section>
 <section class="panel"><div class="section-head"><h2>Open Positions</h2><span id="positionCount" class="pill">0 Open</span></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Entry</th><th>LTP</th><th>SL</th><th>Next</th><th>P&amp;L</th><th>Action</th></tr></thead><tbody id="positionsBody"></tbody></table></div></section>
 <section class="panel"><div class="section-head"><h2>Order History</h2><button id="exportCsv" class="secondary">Export CSV</button></div><div class="history-tools"><input id="historySearch" placeholder="Search symbol / side / status"><label>From<input id="dateFrom" type="date"></label><label>To<input id="dateTo" type="date"></label><button id="clearFilters" class="secondary">Clear</button></div><div class="table-wrap"><table><thead><tr><th>Date &amp; Time</th><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Status / Details</th><th>P&amp;L</th></tr></thead><tbody id="historyBody"></tbody></table></div><div class="pagination"><button id="prevPage" class="secondary">Previous</button><span id="pageLabel">Page 1 / 1</span><button id="nextPage" class="secondary">Next</button></div></section>
 </main>
-<footer class="footer"><div class="footer-brand">TURAB AL-DHAHAB AUTOMATION</div><div class="footer-note">Paper Trading · MIS &amp; CNC · Simulation Only</div><button id="liveInfo2" class="outline-btn">Broker Connection Info</button></footer>
-<dialog id="infoDialog"><div class="dialog-inner"><h2>Broker Connection</h2><p>This build is paper-trading simulation only. No Navia, Angel One, NSE or BSE connection is active. Real execution requires a secure backend, broker authorization and separate testing.</p><button id="closeDialog" class="primary">Close</button></div></dialog>
+<footer class="footer"><div class="footer-brand">TURAB AL-DHAHAB AUTOMATION</div><div class="footer-note">Simulated · Paper Trading · Live (Locked) · MIS &amp; CNC</div><button id="liveInfo2" class="outline-btn">Broker Connection Info</button></footer>
+<dialog id="infoDialog"><div class="dialog-inner"><h2>Broker Connection</h2><p>Navia, Angel One and other brokers are selectable adapters. A secure backend must implement broker authentication, market data and order reconciliation. This ZIP does not contain broker credentials or a deployed backend. Paper mode remains blocked until a verified live feed is received. Live trading is locked.</p><button id="closeDialog" class="primary">Close</button></div></dialog>
 <div id="toast" class="toast" role="status"></div><script src="./app.js"></script>
 </body></html>
