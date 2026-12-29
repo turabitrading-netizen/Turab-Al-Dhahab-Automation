@@ -1,7 +1,7 @@
 {
   "name": "Turab Al-Dhahab Automation",
   "short_name": "Turab Dhahab",
-  "description": "Three-mode trading dashboard with voice alerts and broker-feed paper workspace",
+  "description": "Trading dashboard v1.7.2 with restored detailed trade history and refined controls",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
