@@ -1,12 +1,16 @@
-Turab Al-Dhahab Automation v1.7.2
+Turab Al-Dhahab Automation v1.7.3
 
-Updates:
-- Risk Calculation labels switch between Total Loss/Total Profit and Share Price when changing modes. Values are converted using entry price, quantity and trade side.
-- Active Position SL/Target editing validates values against the current market price and saves the changes to local storage. The target stage is synchronized with the current price.
-- CSV export uses UTF-8 BOM and CRLF row endings for improved spreadsheet compatibility.
+Changes from v1.7.2:
+- Retained dynamic Risk Calculation labels for Amount Mode and Share Price Mode.
+- Improved Edit Active Position save flow, validation feedback, and state persistence.
+- Excel-compatible .xls export includes the complete trade-detail columns with visible cell borders, alternating rows, and readable wrapping. This is an Excel-readable HTML workbook, not a native .xlsx file.
+- Voice alerts replace queued speech with the latest alert to avoid stale/stacked announcements.
+- Removed the 2,000-record truncation so existing and future local Order History records are retained.
+- Preserved separate Simulated and Paper Trading storage keys and existing records.
 
 Important:
+- Existing browser localStorage is not cleared or migrated destructively.
 - Live Trading remains locked.
-- Paper Trading requires a verified secure backend and broker feed.
-- Existing local trading history is not cleared by this update.
-- CSV is a plain-text format and does not store spreadsheet cell borders or column widths; use spreadsheet gridlines or apply formatting after opening.
+- Paper Trading still requires a verified secure backend, broker connection, and fresh feed.
+- Share Price Mode labels were already present in v1.7.2; they remain in this release.
+- Pending-order execution rules and funds calculations were not changed in this maintenance release. They still require runtime scenario testing against your chosen test cases.

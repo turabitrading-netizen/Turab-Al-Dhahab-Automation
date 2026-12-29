@@ -1,7 +1,7 @@
 {
   "name": "Turab Al-Dhahab Automation",
   "short_name": "Turab Dhahab",
-  "description": "Trading dashboard v1.7.2 with restored detailed trade history and refined controls",
+  "description": "Trading dashboard v1.7.3 with restored detailed trade history and refined controls",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
