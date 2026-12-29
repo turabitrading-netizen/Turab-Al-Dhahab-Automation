@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#064b37"><meta name="description" content="Turab Al-Dhahab Automation paper trading dashboard">
+<meta name="theme-color" content="#064b37"><meta name="description" content="Turab Al-Dhahab Automation trading dashboard with voice alerts">
 <link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Turab Al-Dhahab Automation</title><link rel="stylesheet" href="./styles.css">
 </head>
@@ -14,7 +14,9 @@
 <div class="field-grid mode-grid"><label>Execution Mode<select id="tradingMode"><option value="simulated">Simulated Mode</option><option value="paper">Paper Trading Mode</option><option value="live">Live Trading Mode (Locked)</option></select></label>
 <label>Market Data Broker<select id="brokerProvider"><option value="navia">Navia</option><option value="angelone">Angel One</option><option value="other">Other Broker / Custom Adapter</option></select></label>
 <label>Secure Backend URL<input id="backendUrl" type="url" placeholder="https://your-secure-server.example"></label></div>
-<div class="mode-actions"><button id="saveConnection" class="primary" type="button">Save &amp; Connect Feed</button><span id="feedDetails" class="hint">Simulated feed is active. Paper feed requires a deployed secure broker backend.</span></div></section>
+<div class="mode-actions"><button id="saveConnection" class="primary" type="button">Save &amp; Connect Feed</button><span id="feedDetails" class="hint">Simulated feed is active. Paper feed requires a deployed secure broker backend.</span></div>
+<div class="connection-indicators" aria-live="polite"><span>Backend Server <b id="backendStatus" class="status-dot red">DISCONNECTED</b></span><span>Broker <b id="brokerStatus" class="status-dot red">DISCONNECTED</b></span><span>Broker-native SL <b id="slCapabilityStatus" class="status-dot red">UNKNOWN</b></span></div>
+<div class="voice-controls"><label class="voice-toggle"><input id="voiceEnabled" type="checkbox" checked> Voice Alerts ON</label><label class="voice-volume">Voice Volume <input id="voiceVolume" type="range" min="0" max="100" value="75"><b id="voiceVolumeValue">75%</b></label></div></section>
 <section class="stats-grid">
 <article class="stat"><span>Available Paper Funds</span><b id="marginValue">₹100,000.00</b></article>
 <article class="stat"><span>Day P&amp;L</span><b id="pnlValue">₹0.00</b></article>
@@ -51,7 +53,18 @@
 <section class="panel"><div class="section-head"><h2>Open Positions</h2><span id="positionCount" class="pill">0 Open</span></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Entry</th><th>LTP</th><th>SL</th><th>Next</th><th>P&amp;L</th><th>Action</th></tr></thead><tbody id="positionsBody"></tbody></table></div></section>
 <section class="panel"><div class="section-head"><h2>Order History</h2><button id="exportCsv" class="secondary">Export CSV</button></div><div class="history-tools"><input id="historySearch" placeholder="Search symbol / side / status"><label>From<input id="dateFrom" type="date"></label><label>To<input id="dateTo" type="date"></label><button id="clearFilters" class="secondary">Clear</button></div><div class="table-wrap"><table><thead><tr><th>Date &amp; Time</th><th>Symbol</th><th>Side</th><th>Product</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Status / Details</th><th>P&amp;L</th></tr></thead><tbody id="historyBody"></tbody></table></div><div class="pagination"><button id="prevPage" class="secondary">Previous</button><span id="pageLabel">Page 1 / 1</span><button id="nextPage" class="secondary">Next</button></div></section>
 </main>
-<footer class="footer"><div class="footer-brand">TURAB AL-DHAHAB AUTOMATION</div><div class="footer-note">Simulated · Paper Trading · Live (Locked) · MIS &amp; CNC</div><button id="liveInfo2" class="outline-btn">Broker Connection Info</button></footer>
+<footer class="footer">
+<div class="footer-main">
+  <div class="footer-contact" aria-label="Contact us">
+    <span class="contact-heading">CONTACT US</span>
+    <a href="mailto:turabitrading@gmail.com" aria-label="Email Turabi Trading" title="turabitrading@gmail.com"><span class="contact-icon" aria-hidden="true">✉</span><span>turabitrading@gmail.com</span></a>
+    <a href="https://t.me/Turabi123fab" target="_blank" rel="noopener noreferrer" aria-label="Open Turabi Telegram" title="@Turabi123fab"><span class="contact-icon" aria-hidden="true">➤</span><span>@Turabi123fab</span></a>
+    <a href="https://www.facebook.com/share/1Hp8xQzWCi/" target="_blank" rel="noopener noreferrer" aria-label="Open Turabi Facebook" title="Facebook"><span class="contact-icon" aria-hidden="true">f</span><span>Facebook</span></a>
+  </div>
+  <div class="footer-center"><div class="footer-brand">TURAB AL-DHAHAB AUTOMATION</div><div class="footer-note">Simulated · Paper Trading · Live (Locked) · MIS &amp; CNC</div><button id="liveInfo2" class="outline-btn">Broker Connection Info</button></div>
+  <div class="presented-by">Presented by: <strong>Turabi</strong></div>
+</div>
+</footer>
 <dialog id="infoDialog"><div class="dialog-inner"><h2>Broker Connection</h2><p>Navia, Angel One and other brokers are selectable adapters. A secure backend must implement broker authentication, market data and order reconciliation. This ZIP does not contain broker credentials or a deployed backend. Paper mode remains blocked until a verified live feed is received. Live trading is locked.</p><button id="closeDialog" class="primary">Close</button></div></dialog>
 <div id="toast" class="toast" role="status"></div><script src="./app.js"></script>
 </body></html>

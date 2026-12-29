@@ -40,7 +40,7 @@ assert.deepEqual(c.targets,[1050,1100,1150]);
 assert.equal(c.trailStep,5);
 
 // Share-price mode, BUY and SELL.
-c=calculateConfig(100,'BUY'==='BUY'?1:1,'BUY','price',[90,110,120,130,3]);
+c=calculateConfig(100,1,'BUY','price',[90,110,120,130,3]);
 assert.equal(c.sl,90); assert.deepEqual(c.targets,[110,120,130]);
 c=calculateConfig(100,1,'SELL','price',[110,90,80,70,3]);
 assert.equal(c.sl,110); assert.deepEqual(c.targets,[90,80,70]);
