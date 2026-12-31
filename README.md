@@ -1,52 +1,9 @@
-# Turab Al-Dhahab Automation — v1.6.0
+# Backend — Turabi Smart Automation v1.8.17
 
-A mobile-friendly Progressive Web App with separate Simulated, Paper Trading and locked Live Trading workspaces.
+This backend package version is aligned with the v1.8.17 frontend source release. Broker adapters remain interface stubs; this release does not claim live broker connectivity, real order execution, or broker-native SL support.
 
-## Included
-- BUY/SELL, MIS/CNC, Market/Limit orders.
-- ₹ Amount Mode and Share Price Mode; Mode 1 and Mode 2 SL advancement; whole-point trailing.
-- Separate per-mode funds, positions, pending orders and order history. Existing browser storage keys and existing balances/history are preserved.
-- New workspaces start with ₹10,00,000. Existing saved workspaces retain their stored funds; no automatic reset is performed.
-- Voice Alerts only (no beep/audio oscillator), with ON/OFF and 0–100 volume. Simulated mode uses higher-pitch speech, Paper mode lower-pitch speech, and Live mode a higher-pitch profile. Actual voice identity depends on voices installed by the device/browser; a specific child/male/female voice cannot be guaranteed on every Android device.
-- Contact Us links: email, Telegram and Facebook; Presented by: Turabi.
-- Separate Backend Server and Broker connection indicators; broker-native SL capability is displayed separately.
-- Service-worker cache version updated; old app caches are removed only when their names use this app's `turab-al-dhahab-` prefix.
+## v1.8.17
+The frontend automatically enables and starts the existing Ambient Sound whenever Live Trading Mode is selected. The existing user OFF and volume controls remain available. No broker adapter or backend execution capability was added.
 
-## Paper backend contract required by this frontend
-`GET /api/market/quotes?broker=navia|angelone|other&symbols=...`
-
-The JSON response must include:
-```json
-{
-  "backendConnected": true,
-  "brokerConnected": true,
-  "brokerNativeSLAvailable": true,
-  "timestamp": "ISO-8601 timestamp",
-  "quotes": { "RELIANCE": { "ltp": 1454.06 } }
-}
-```
-
-`backendConnected` and `brokerConnected` must be independently verified by the server. The quote timestamp must be current (not future-dated and no more than 10 seconds old). Paper order placement is blocked unless both connection flags are true and quote data remains fresh. Market Paper orders use the latest accepted broker quote rather than a manually typed entry price. The backend must repeat all authorization, connection, risk and order checks atomically when processing any future broker order request.
-
-## Important limitations — not live-trading ready
-- This ZIP does not include a deployed backend, broker credentials, authenticated Navia/Angel One adapters, or real market data service. Therefore Paper Trading remains blocked until a real backend implements the contract above.
-- Browser-side position monitoring is not server-side SL. Existing Paper positions are not protected while the browser/device is offline. Broker-native SL and server-side monitoring/reconciliation are not implemented by this static ZIP.
-- Live Trading remains locked. Do not use this build to place real orders.
-- Futures/Options contract master, strike/expiry selection, secure user/admin accounts, global signal execution, server-side advertisements and failover infrastructure require separate backend implementation and testing; they are not claimed as implemented here.
-- Simulated prices are illustrative/random and are not NSE/BSE market quotes. Margin is a simplified notional estimate.
-- Voice pitch profiles are best-effort only; voice availability and gender/age characteristics vary by Android/browser TTS installation.
-
-## Tests
-Run with Node.js:
-```bash
-node --check app.js
-node logic-tests.js
-```
-
-## Contact
-- Email: turabitrading@gmail.com
-- Telegram: @Turabi123fab
-- Facebook: https://www.facebook.com/share/1Hp8xQzWCi/
-
-## Deploy
-Upload the contents of this ZIP to the root of the existing `Turab-Al-Dhahab-Automation` repository. Keep the older `Turabi-Trade-Automation` and `Target-Trading-Automation` repositories untouched.
+## Retained v1.8.16 risk behavior
+Daily Profit Limit enforcement remains as documented in the main README: Unlimited disables the cap; a saved custom cap closes open positions and cancels pending orders when reached, then holds the risk lock until reset.

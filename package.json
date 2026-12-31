@@ -1,0 +1,13 @@
+{
+  "name": "turab-al-dhahab-backend",
+  "version": "1.8.17",
+  "private": true,
+  "description": "Turabi Smart Automation modular broker backend scaffold",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
